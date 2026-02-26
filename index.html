@@ -3,66 +3,111 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BlueScore | AI 악보 제네레이터</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-900 text-white font-sans antialiased">
-
-    <section class="min-h-screen flex flex-col justify-center items-center text-center px-4">
-        <div class="max-w-4xl mx-auto">
-            <h2 class="text-blue-400 font-bold tracking-wide uppercase text-sm mb-4">Project : BlueScore</h2>
-            
-            <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-6">
-                유튜브 영상 하나면,<br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">세상의 모든 음악이 내 악보가 됩니다.</span>
-            </h1>
-            
-            <p class="text-gray-400 text-lg md:text-xl mb-10 max-w-2xl mx-auto">
-                원하는 악보를 기다리거나 찾을 필요 없습니다. M4 Max의 강력한 로컬 AI가 당신만의 맞춤형 악보를 즉시 변환해 드립니다.
-            </p>
-
-            <form id="waitlist-form" action="https://formspree.io/f/xojnkbda" method="POST" class="bg-gray-800 p-2 rounded-full flex flex-col sm:flex-row shadow-lg border border-gray-700 max-w-lg mx-auto">
-                <input type="email" name="email" required placeholder="이메일을 남기고 가장 먼저 경험해 보세요" class="bg-transparent text-white px-6 py-3 w-full focus:outline-none rounded-full sm:rounded-r-none">
-                <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded-full sm:rounded-l-none transition duration-300 mt-2 sm:mt-0 w-full sm:w-auto whitespace-nowrap">
-                    사전 예약하기
-                </button>
-            </form>
-            
-            <p class="text-gray-500 text-sm mt-6">
-                * 현재 17년 차 아키텍트의 M4 Max 엔진 위에서 치열하게 빌드 중입니다. ⛵️
-            </p>
-        </div>
-    </section>
-
-    <script>
-        const form = document.getElementById('waitlist-form');
+    <title>BlueScore - 텍스트를 음악으로, AI 작곡의 시작</title>
+    <style>
+        /* 🌌 오리지널 다크 테마 복구 */
+        body { font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif; margin: 0; padding: 0; background-color: #0b1120; color: #ffffff; text-align: center; }
         
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault(); // 기본 페이지 이동(새로고침) 완벽 차단
+        /* 텍스트 및 타이틀 스타일 */
+        .project-badge { color: #60a5fa; font-size: 14px; font-weight: bold; letter-spacing: 2px; margin-top: 80px; margin-bottom: 20px; text-transform: uppercase; }
+        h1 { font-size: 3em; margin-bottom: 20px; margin-top: 0; line-height: 1.3; font-weight: 800; }
+        .highlight { color: #60a5fa; } /* 세상의 모든 음악이... 강조 색상 */
+        .hero-desc { font-size: 1.1em; color: #94a3b8; margin-bottom: 40px; line-height: 1.6; }
+        .disclaimer { font-size: 0.85em; color: #64748b; margin-top: 20px; }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+        
+        /* 🚀 폼스프리 사전 예약 폼 */
+        .form-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; }
+        input[type="email"] { padding: 18px 25px; width: 350px; background-color: #1e293b; border: 1px solid #334155; border-radius: 30px; color: white; font-size: 16px; outline: none; }
+        input[type="email"]::placeholder { color: #64748b; }
+        .btn-submit { padding: 18px 35px; border: none; border-radius: 30px; background-color: #3b82f6; color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-submit:hover { background-color: #2563eb; }
+
+        /* 🎵 AI 오디오 쇼케이스 (다크 테마에 맞춤) */
+        .audio-section { background-color: #1e293b; padding: 40px; border-radius: 20px; margin-top: 80px; margin-bottom: 40px; border: 1px solid #334155; }
+        .audio-section h2 { margin-top: 0; color: #f8fafc; font-size: 1.8em; }
+        .audio-section p { color: #94a3b8; margin-bottom: 30px; }
+        
+        .audio-card { background: #0f172a; padding: 25px; margin-bottom: 20px; border-radius: 15px; text-align: left; border: 1px solid #1e293b; }
+        .audio-card h3 { margin-top: 0; color: #e2e8f0; font-size: 1.2em; }
+        .audio-card .prompt { color: #64748b; font-size: 14px; font-style: italic; margin-bottom: 15px; }
+        audio { width: 100%; outline: none; border-radius: 30px; }
+        /* 오디오 컨트롤러 다크모드 필터 (크롬 등에서 어둡게 보이게 함) */
+        audio::-webkit-media-controls-panel { background-color: #e2e8f0; }
+
+        /* 📸 베타 테스트 파일 업로드 섹션 (우측 스크린샷 복원) */
+        .beta-section { background-color: #0f172a; padding: 40px; border-radius: 20px; margin-top: 40px; margin-bottom: 80px; border: 1px solid #334155; }
+        .beta-badge { color: #60a5fa; font-size: 12px; font-weight: bold; letter-spacing: 1px; margin-bottom: 10px; }
+        .beta-section h2 { margin-top: 0; margin-bottom: 30px; }
+        .btn-upload { background-color: #3b82f6; color: white; border: none; padding: 20px; width: 100%; max-width: 400px; font-size: 16px; font-weight: bold; border-radius: 15px; cursor: pointer; transition: 0.3s; }
+        .btn-upload:hover { background-color: #2563eb; }
+
+        @media (max-width: 600px) {
+            .form-container { flex-direction: column; align-items: center; }
+            input[type="email"] { width: 100%; max-width: 350px; }
+            .btn-submit { width: 100%; max-width: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="project-badge">PROJECT : BLUESCORE</div>
+        <h1>유튜브 영상 하나면,<br><span class="highlight">세상의 모든 음악이 내 악보가 됩니다.</span></h1>
+        
+        <p class="hero-desc">원하는 악보를 기다리거나 찾을 필요 없습니다. M4 Max의 강력한 로컬 AI가 당신만의<br>맞춤형 악보를 즉시 변환해 드립니다.</p>
+
+        <form class="form-container" action="https://formspree.io/f/xojnkbda" method="POST">
+            <input type="email" name="email" placeholder="이메일을 남기고 가장 먼저 경험해 보세요" required>
+            <button type="submit" class="btn-submit">사전 예약하기</button>
+        </form>
+        
+        <p class="disclaimer">* 현재 17년 차 아키텍트의 M4 Max 엔진 위에서 치열하게 빌드 중입니다. 🔥</p>
+
+
+        <div class="audio-section">
+            <h2>🎧 BlueScore AI 오디오 샘플</h2>
+            <p>오직 텍스트 프롬프트만으로 10초 만에 생성된 결과물입니다. (방금 캡틴이 직접 뽑은 명곡!)</p>
+
+            <div class="audio-card">
+                <h3>☕ Lo-Fi 칠링 힙합</h3>
+                <p class="prompt">"A lo-fi hip hop beat with a chill vibe, smooth piano and vinyl crackle"</p>
+                <audio controls>
+                    <source src="audio/lofi.wav" type="audio/wav">
+                </audio>
+            </div>
+
+            <div class="audio-card">
+                <h3>⚡ 사이버펑크 EDM</h3>
+                <p class="prompt">"Fast paced cyberpunk electronic dance music with heavy synth bass"</p>
+                <audio controls>
+                    <source src="audio/edm.wav" type="audio/wav">
+                </audio>
+            </div>
+
+            <div class="audio-card">
+                <h3>🎬 웅장한 시네마틱 오케스트라</h3>
+                <p class="prompt">"Epic orchestral cinematic music with loud brass and dramatic strings"</p>
+                <audio controls>
+                    <source src="audio/epic.wav" type="audio/wav">
+                </audio>
+            </div>
+        </div>
+
+
+        <div class="beta-section">
+            <div class="beta-badge">BETA TEST</div>
+            <h2>카메라/오디오 전송 🚀</h2>
             
-            const data = new FormData(form);
-            
-            try {
-                const response = await fetch(form.action, {
-                    method: form.method,
-                    body: data,
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                });
-                
-                if (response.ok) {
-                    // 성공 시 예쁜 알림창 띄우고, 입력된 이메일 주소 비우기
-                    alert("사전 예약이 완료되었습니다! ⛵️ 캡틴이 가장 먼저 소식을 전해드릴게요.");
-                    form.reset();
-                } else {
-                    alert("앗, 예약 중 문제가 발생했습니다. 다시 시도해 주세요.");
-                }
-            } catch (error) {
-                alert("네트워크 오류가 발생했습니다.");
-            }
-        });
-    </script>
+            <label for="file-upload" class="btn-upload" style="display:inline-block; box-sizing:border-box;">
+                📸 촬영하거나 파일 선택하기
+            </label>
+            <input id="file-upload" type="file" accept="video/*,audio/*" style="display:none;">
+        </div>
+
+    </div>
 
 </body>
 </html>
